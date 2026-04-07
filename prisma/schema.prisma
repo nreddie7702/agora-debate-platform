@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id         String   @id @default(cuid())
+  name       String
+  email      String   @unique
+  bio        String?
+  initials   String
+  color      String
+  points     Int      @default(0)
+  joinedDate String
+  arguments  Argument[]
+  votes      Vote[]
+}
+
+model Debate {
+  id           String @id @default(cuid())
+  title        String
+  summary      String
+  category     String
+  status       String
+  featured     Boolean @default(false)
+  forLabel     String
+  againstLabel String
+  votesFor     Int    @default(0)
+  votesAgainst Int    @default(0)
+  secsRemaining Int   @default(0)
+  viewers      Int    @default(0)
+  createdAt    String
+  hostName     String
+  hostInitials String
+  hostColor    String
+  arguments    Argument[]
+  votes        Vote[]
+}
+
+model Argument {
+  id           String @id @default(cuid())
+  text         String
+  side         String
+  likesCount   Int    @default(0)
+  time         String
+  strength     Int    @default(2)
+  replies      Int    @default(0)
+  debateId     String
+  debate       Debate @relation(fields: [debateId], references: [id])
+  userId       String
+  user         User   @relation(fields: [userId], references: [id])
+}
+
+model Vote {
+  id       String @id @default(cuid())
+  side     String
+  userId   String
+  user     User   @relation(fields: [userId], references: [id])
+  debateId String
+  debate   Debate @relation(fields: [debateId], references: [id])
+  @@unique([userId, debateId])
+}
